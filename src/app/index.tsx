@@ -1,98 +1,123 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from "@clerk/expo";
+import { Redirect } from "expo-router";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { hasCompletedOnboarding } from "@/utils/storage";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+/**
+ * Root launch gate.
+ *
+ * Responsible for deciding where the user should go when the application
+ * starts at the root route.
+ *
+ * Launch flow:
+ *
+ * 1. Wait for Clerk to restore the authentication session.
+ * 2. If authenticated, go directly to the main application.
+ * 3. If not authenticated, restore onboarding state.
+ * 4. Returning guest -> main application.
+ * 5. First-time guest -> onboarding.
+ */
+export default function LaunchGate() {
+  const { isLoaded, isSignedIn } = useAuth();
+
+  const [onboardingCompleted, setOnboardingCompletedState] = useState<
+    boolean | null
+  >(null);
+
+  /**
+   * Restore the onboarding state once Clerk has finished restoring
+   * the authentication session.
+   *
+   * We do not need to read onboarding state for an authenticated user
+   * because an authenticated user should always be allowed into the
+   * main application.
+   */
+  useEffect(() => {
+    if (!isLoaded) {
+      return;
+    }
+
+    if (isSignedIn) {
+      setOnboardingCompletedState(true);
+      return;
+    }
+
+    let isMounted = true;
+
+    const restoreOnboardingState = async () => {
+      const completed = await hasCompletedOnboarding();
+
+      if (isMounted) {
+        setOnboardingCompletedState(completed);
+      }
+    };
+
+    restoreOnboardingState();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isLoaded, isSignedIn]);
+
+  /**
+   * Clerk is still restoring the session.
+   */
+  if (!isLoaded) {
+    return <LaunchLoadingScreen />;
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
+
+  /**
+   * Authenticated users do not need to wait for onboarding storage.
+   */
+  if (isSignedIn) {
+    return <Redirect href="/(main)" />;
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+
+  /**
+   * We have not finished restoring the guest's onboarding state yet.
+   */
+  if (onboardingCompleted === null) {
+    return <LaunchLoadingScreen />;
+  }
+
+  /**
+   * Returning guest.
+   *
+   * The user has already gone through onboarding before, so they should
+   * not be forced through onboarding again.
+   */
+  if (onboardingCompleted) {
+    return <Redirect href="/(main)" />;
+  }
+
+  /**
+   * First-time user.
+   */
+  return <Redirect href="/onboarding" />;
 }
 
-export default function HomeScreen() {
+/**
+ * Loading screen used while Clerk authentication and/or local onboarding
+ * state are being restored.
+ */
+function LaunchLoadingScreen() {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <View style={styles.loadingContainer}>
+      <ActivityIndicator
+        size="large"
+        color="#063C28"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  loadingContainer: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
   },
 });
