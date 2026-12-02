@@ -1,4 +1,4 @@
-
+import ReviewsSection from '@/components/marketplace/ReviewsSection';
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
 import {
@@ -722,6 +722,7 @@ export default function ProductDetailsScreen() {
                                 'No detailed description provided for this item. Authentic product sourced directly from approved vendor inventory.'}
                         </Text>
                     </View>
+                    <ReviewsSection productId={product._id} />
 
                     {/* Trust Guarantees */}
                     <View className="mx-4 mt-3 flex-row items-center justify-around rounded-2xl border border-border-light bg-white py-3.5">

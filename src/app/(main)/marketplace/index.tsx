@@ -1,4 +1,3 @@
-
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -24,6 +23,7 @@ import {
 } from '@/components/marketplace/discovery';
 import EmptyState from '@/components/ui/EmptyState';
 import Skeleton from '@/components/ui/Skeleton';
+import { useReviewSummaries } from '@/hooks/use-review-summaries';
 
 import {
     DEFAULT_CATEGORIES,
@@ -127,15 +127,6 @@ export default function MarketplaceHomeScreen() {
         }
     }, []);
 
-    const renderProductItem = useCallback(
-        ({ item }: { item: Product }) => (
-            <View className="flex-1">
-                <ProductCard product={item} />
-            </View>
-        ),
-        [],
-    );
-
     const filteredProducts = useMemo(() => {
         let result = products;
 
@@ -229,6 +220,24 @@ export default function MarketplaceHomeScreen() {
         activeTab,
         searchQuery,
     ]);
+
+    // Approved-review stars for the products currently in the list.
+    const reviewSummaries = useReviewSummaries(
+        filteredProducts.map((product) => product._id),
+    );
+
+    const renderProductItem = useCallback(
+        ({ item }: { item: Product }) => (
+            <View className="flex-1">
+                <ProductCard
+                    product={item}
+                    rating={reviewSummaries[item._id]?.averageRating}
+                    reviewCount={reviewSummaries[item._id]?.reviewCount}
+                />
+            </View>
+        ),
+        [reviewSummaries],
+    );
 
     const catalogTitle =
         searchQuery.trim().length > 0

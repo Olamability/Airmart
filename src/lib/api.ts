@@ -1,4 +1,3 @@
-
 import { Platform } from 'react-native';
 
 /**
@@ -569,4 +568,113 @@ export async function verifyMobileCheckout(
         `/mobile/checkout/status?session_id=${encodeURIComponent(sessionId)}`,
         token,
     );
+}
+
+/* =========================================================
+   REVIEW API FUNCTIONS (backed by Sanity "review" documents)
+   ========================================================= */
+
+export type ApiReviewStatus = 'pending' | 'approved' | 'rejected';
+
+export interface ApiReview {
+    _id: string;
+    customerName: string;
+    rating: number;
+    comment?: string;
+    createdAt: string;
+}
+
+export interface ApiReviewSummary {
+    averageRating: number;
+    reviewCount: number;
+}
+
+export interface ApiReviewsResponse {
+    summary: ApiReviewSummary;
+    reviews: ApiReview[];
+}
+
+export interface ApiMyReview {
+    productId: string;
+    status: ApiReviewStatus;
+    rating: number;
+}
+
+/** Public read (no token), so guests can see reviews. */
+async function publicGet<T>(path: string): Promise<T> {
+    let response: Response;
+
+    try {
+        response = await fetch(`${getApiBaseUrl()}/api${path}`, {
+            headers: { Accept: 'application/json' },
+        });
+    } catch {
+        throw new ApiError(
+            'Unable to connect. Please check your internet connection.',
+            0,
+        );
+    }
+
+    if (!response.ok) {
+        throw new ApiError('Unable to load reviews.', response.status);
+    }
+
+    return (await response.json()) as T;
+}
+
+export function getProductReviews(
+    productId: string,
+): Promise<ApiReviewsResponse> {
+    return publicGet<ApiReviewsResponse>(
+        `/reviews?productId=${encodeURIComponent(productId)}`,
+    );
+}
+
+export async function getReviewSummaries(
+    productIds: string[],
+): Promise<Record<string, ApiReviewSummary>> {
+    const ids = Array.from(new Set(productIds)).slice(0, 50);
+
+    if (ids.length === 0) return {};
+
+    const response = await publicGet<{
+        summaries: Record<string, ApiReviewSummary>;
+    }>(`/reviews/summary?ids=${encodeURIComponent(ids.join(','))}`);
+
+    return response.summaries;
+}
+
+export async function getMyOrderReviews(
+    token: string,
+    orderId: string,
+): Promise<ApiMyReview[]> {
+    const response = await apiRequest<{ reviews: ApiMyReview[] }>(
+        `/reviews/mine?orderId=${encodeURIComponent(orderId)}`,
+        token,
+    );
+
+    return response.reviews;
+}
+
+export async function submitReview(
+    token: string,
+    payload: {
+        orderId: string;
+        productId: string;
+        rating: number;
+        comment: string;
+    },
+): Promise<string> {
+    if (payload.rating < 1 || payload.rating > 5) {
+        throw new ApiError('Please choose a rating from 1 to 5.', 400);
+    }
+
+    const response = await apiRequest<{ message: string }>(
+        '/reviews',
+        token,
+        'POST',
+        payload,
+    );
+
+    return response.message;
 }

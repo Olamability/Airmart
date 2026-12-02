@@ -1,4 +1,3 @@
-
 import { Ionicons } from '@expo/vector-icons';
 import { Image as ExpoImage } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -11,6 +10,7 @@ import {
 } from 'react-native';
 
 import Badge from '@/components/ui/Badge';
+import StarRating from '@/components/ui/StarRating';
 import { getCardImageUrl } from '@/services/sanity/image';
 import { useCartActions } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
@@ -19,9 +19,17 @@ import type { Product } from '@/types/marketplace';
 interface ProductCardProps {
     product: Product;
     onPress?: () => void;
+    /** Average rating (1-5). Stars show only when rating and reviewCount are provided. */
+    rating?: number;
+    reviewCount?: number;
 }
 
-function ProductCard({ product, onPress }: ProductCardProps) {
+function ProductCard({
+    product,
+    onPress,
+    rating,
+    reviewCount,
+}: ProductCardProps) {
     const router = useRouter();
     const { addToCart } = useCartActions();
     const [added, setAdded] = useState(false);
@@ -43,6 +51,10 @@ function ProductCard({ product, onPress }: ProductCardProps) {
 
     const isLowStock = product.stock > 0 && product.stock <= 5;
     const isOutOfStock = product.stock === 0;
+
+    const hasReviews = Boolean(
+        rating && reviewCount && reviewCount > 0
+    );
 
     // Keep the card image consistent with the detail gallery.
     const productImage =
@@ -197,11 +209,21 @@ function ProductCard({ product, onPress }: ProductCardProps) {
 
                     {/* Product Title */}
                     <Text
-                        className="mb-2 min-h-[34px] text-[13px] font-bold leading-[17px] text-dark"
+                        className={`min-h-[34px] text-[13px] font-bold leading-[17px] text-dark ${hasReviews ? 'mb-1' : 'mb-2'}`}
                         numberOfLines={2}
                     >
                         {product.title}
                     </Text>
+
+                    {/* Rating (only when review data exists) */}
+                    {hasReviews ? (
+                        <View className="mb-1.5 flex-row items-center gap-1">
+                            <StarRating rating={rating!} size={10} />
+                            <Text className="text-[10px] font-semibold text-dark-muted">
+                                {rating!.toFixed(1)} ({reviewCount})
+                            </Text>
+                        </View>
+                    ) : null}
                 </View>
             </Pressable>
 

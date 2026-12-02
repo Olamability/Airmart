@@ -1,4 +1,3 @@
-
 import { useAuth } from "@clerk/expo";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -17,6 +16,7 @@ import {
 
 import OrderPackageCard from "@/components/orders/OrderPackageCard";
 import OrderTrackingTimeline from "@/components/orders/OrderTrackingTimeline";
+import ReviewOrderItems from "@/components/orders/ReviewOrderItems";
 import { Badge, Button, EmptyState, PriceDisplay } from "@/components/ui";
 import { ApiError, ApiOrder, getOrderById } from "@/lib/api";
 import { OrderItem } from "@/types/marketplace";
@@ -237,6 +237,32 @@ export default function OrderDetailsScreen() {
             ),
         [orderItems],
     );
+
+    /**
+     * Unique products on this order that can be reviewed.
+     * Must stay above the early returns below to keep hook order stable.
+     */
+    const reviewableItems = useMemo(() => {
+        if (!order) return [];
+
+        const seen = new Set<string>();
+
+        return order.products.flatMap((entry) => {
+            const product = entry.product;
+
+            if (!product?._id || seen.has(product._id)) return [];
+
+            seen.add(product._id);
+
+            return [
+                {
+                    productId: product._id,
+                    title: product.title || "Product",
+                    imageUrl: product.imageUrl || undefined,
+                },
+            ];
+        });
+    }, [order]);
 
     const formattedDate = useMemo(
         () => formatDate(order?.orderDate || order?.createdAt),
@@ -547,6 +573,15 @@ export default function OrderDetailsScreen() {
                             ) : null}
                         </View>
                     </View>
+
+                    {/* C2. Rate Your Items (paid and delivered orders only) */}
+                    {order.status === "delivered" &&
+                        order.paymentStatus === "paid" ? (
+                        <ReviewOrderItems
+                            orderId={order._id}
+                            items={reviewableItems}
+                        />
+                    ) : null}
 
                     {/* D. Delivery Address */}
                     <View className="mb-4 rounded-2xl border border-[#E6EBE6] bg-white p-4 shadow-sm">
