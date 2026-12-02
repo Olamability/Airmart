@@ -1,0 +1,112 @@
+ .gitignore                                         |    29 [32m+[m[31m-[m
+ app.json                                           |    71 [32m+[m[31m-[m
+ assets/images/android-icon-foreground.png          |   Bin [31m78796[m -> [32m158158[m bytes
+ assets/images/app-icon.png                         |   Bin [31m0[m -> [32m354598[m bytes
+ assets/images/favicon.png                          |   Bin [31m1129[m -> [32m5181[m bytes
+ assets/images/home/deal.png                        |   Bin [31m0[m -> [32m192861[m bytes
+ assets/images/home/services/bbills.png             |   Bin [31m0[m -> [32m132657[m bytes
+ assets/images/home/services/bills.png              |   Bin [31m0[m -> [32m167117[m bytes
+ assets/images/home/services/gadgets.png            |   Bin [31m0[m -> [32m107909[m bytes
+ assets/images/home/services/groceries.png          |   Bin [31m0[m -> [32m181231[m bytes
+ assets/images/home/services/logistics.png          |   Bin [31m0[m -> [32m223488[m bytes
+ assets/images/onboarding/bills.png                 |   Bin [31m0[m -> [32m4480192[m bytes
+ assets/images/onboarding/gadgets.png               |   Bin [31m0[m -> [32m4351613[m bytes
+ assets/images/onboarding/groceries.png             |   Bin [31m0[m -> [32m5512518[m bytes
+ assets/images/onboarding/logistics.png             |   Bin [31m0[m -> [32m1000796[m bytes
+ assets/images/splash.png                           |   Bin [31m0[m -> [32m354598[m bytes
+ assets/images/splash1.png                          |   Bin [31m0[m -> [32m448009[m bytes
+ babel.config.js                                    |    10 [32m+[m
+ convert-onboarding-images.py                       |    45 [32m+[m
+ eas.json                                           |    31 [32m+[m
+ eslint.config.js                                   |    10 [32m+[m
+ global.css                                         |     3 [32m+[m
+ metro.config.js                                    |     8 [32m+[m
+ nativewind-env.d.ts                                |     1 [32m+[m
+ package-lock.json                                  | 12621 [32m++++++++++++++[m[31m-----[m
+ package.json                                       |    72 [32m+[m[31m-[m
+ src/app/(auth)/_layout.tsx                         |    11 [32m+[m
+ src/app/(auth)/sign-in.tsx                         |   824 [32m++[m
+ src/app/(auth)/sign-up.tsx                         |   647 [32m+[m
+ src/app/(main)/_layout.tsx                         |    11 [32m+[m
+ src/app/(main)/account.tsx                         |   362 [32m+[m
+ src/app/(main)/addresses.tsx                       |  1030 [32m++[m
+ src/app/(main)/cart.tsx                            |  1028 [32m++[m
+ src/app/(main)/checkout.tsx                        |   861 [32m++[m
+ src/app/(main)/explore.tsx                         |    12 [32m+[m
+ src/app/(main)/index.tsx                           |   113 [32m+[m
+ src/app/(main)/marketplace/_layout.tsx             |   180 [32m+[m
+ src/app/(main)/marketplace/account.tsx             |     6 [32m+[m
+ src/app/(main)/marketplace/cart.tsx                |     3 [32m+[m
+ src/app/(main)/marketplace/index.tsx               |   388 [32m+[m
+ src/app/(main)/marketplace/orders.tsx              |     6 [32m+[m
+ src/app/(main)/marketplace/product/[id].tsx        |   829 [32m++[m
+ src/app/(main)/marketplace/vendor/[id].tsx         |   347 [32m+[m
+ src/app/(main)/marketplace/vendors/index.tsx       |   154 [32m+[m
+ src/app/(main)/marketplace/wishlist.tsx            |     3 [32m+[m
+ src/app/(main)/order-confirmation.tsx              |   443 [32m+[m
+ src/app/(main)/order/[id].tsx                      |   763 [32m++[m
+ src/app/(main)/orders.tsx                          |   578 [32m+[m
+ src/app/(main)/orders/[id].tsx                     |     1 [32m+[m
+ src/app/(main)/wishlist.tsx                        |   160 [32m+[m
+ src/app/_layout.tsx                                |   119 [32m+[m[31m-[m
+ src/app/explore.tsx                                |   180 [31m-[m
+ src/app/index.tsx                                  |   199 [32m+[m[31m-[m
+ src/app/onboarding.tsx                             |   448 [32m+[m
+ src/app/sso-callback.tsx                           |   108 [32m+[m
+ src/components/app-splash.tsx                      |    84 [32m+[m
+ src/components/app-tabs.tsx                        |    32 [31m-[m
+ src/components/app-tabs.web.tsx                    |   115 [31m-[m
+ src/components/auth/AuthButton.tsx                 |    55 [32m+[m
+ src/components/auth/AuthDivider.tsx                |    15 [32m+[m
+ src/components/auth/AuthFooter.tsx                 |    46 [32m+[m
+ src/components/auth/AuthHeader.tsx                 |    61 [32m+[m
+ src/components/auth/AuthTextInput.tsx              |    89 [32m+[m
+ src/components/auth/SocialAuthButtons.tsx          |    57 [32m+[m
+ src/components/checkout/AddressSelector.tsx        |  1104 [32m++[m
+ src/components/checkout/OrderPackageCard.tsx       |   240 [32m+[m
+ src/components/checkout/PaymentMethodSelector.tsx  |   192 [32m+[m
+ src/components/home/HomeGreeting.tsx               |   371 [32m+[m
+ src/components/home/HomeHeader.tsx                 |    81 [32m+[m
+ src/components/home/LogisticsCard.tsx              |   109 [32m+[m
+ src/components/home/MarketplaceSpotlight.tsx       |   146 [32m+[m
+ src/components/home/ServiceCard.tsx                |   139 [32m+[m
+ src/components/home/ServiceGrid.tsx                |   303 [32m+[m
+ src/components/marketplace/CategoryBar.tsx         |    82 [32m+[m
+ src/components/marketplace/MarketplaceHeader.tsx   |   172 [32m+[m
+ .../marketplace/MarketplaceSearchModal.tsx         |   276 [32m+[m
+ src/components/marketplace/ProductCard.tsx         |   263 [32m+[m
+ src/components/marketplace/ProductCardSkeleton.tsx |    68 [32m+[m
+ src/components/marketplace/PromoCarousel.tsx       |   157 [32m+[m
+ src/components/marketplace/VendorCard.tsx          |   201 [32m+[m
+ src/components/marketplace/VendorCardSkeleton.tsx  |   104 [32m+[m
+ .../discovery/MarketplaceCatalogHeader.tsx         |    17 [32m+[m
+ .../discovery/MarketplaceCategories.tsx            |    50 [32m+[m
+ .../discovery/MarketplaceFilterTabs.tsx            |    51 [32m+[m
+ .../marketplace/discovery/MarketplaceSearch.tsx    |    49 [32m+[m
+ .../marketplace/discovery/VendorDiscovery.tsx      |    73 [32m+[m
+ src/components/marketplace/discovery/index.ts      |     7 [32m+[m
+ src/components/orders/OrderDeliveryPayment.tsx     |     0
+ src/components/orders/OrderDetailsBottomBar.tsx    |     0
+ src/components/orders/OrderDetailsHeader.tsx       |     0
+ src/components/orders/OrderFinancialBreakdown.tsx  |     0
+ src/components/orders/OrderPackageCard.tsx         |   161 [32m+[m
+ src/components/orders/OrderSummaryCard.tsx         |   225 [32m+[m
+ src/components/orders/OrderSummarySection.tsx      |     0
+ src/components/orders/OrderTrackingTimeline.tsx    |   303 [32m+[m
+ src/components/orders/index.ts                     |     4 [32m+[m
+ src/components/ui/Badge.tsx                        |   157 [32m+[m
+ src/components/ui/Button.tsx                       |   188 [32m+[m
+ src/components/ui/EmptyState.tsx                   |    75 [32m+[m
+ src/components/ui/Logo.tsx                         |    46 [32m+[m
+ src/components/ui/PriceDisplay.tsx                 |    84 [32m+[m
+ src/components/ui/QuantitySelector.tsx             |    97 [32m+[m
+ src/components/ui/Skeleton.tsx                     |    96 [32m+[m
+ src/components/ui/index.ts                         |     5 [32m+[m
+ src/components/wishlist/WishlistEmptyState.tsx     |    57 [32m+[m
+ src/components/wishlist/WishlistItem.tsx           |   220 [32m+[m
+ src/constants/theme.ts                             |   135 [32m+[m[31m-[m
+ src/context/AppSessionContext.tsx                  |   164 [32m+[m
+ src/context/CartContext.tsx                        |    60 [32m+[m
+ src/hooks/use-color-scheme.web.ts                  |     1 [32m+[m
+ src/hooks/use-theme.ts                             |     6 [32m+[m[31m-[m
+ src/ho

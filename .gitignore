@@ -42,3 +42,4 @@ yarn-error.*
 
 # TypeScript
 *.tsbuildinfo
+git check-ignore -v .env
