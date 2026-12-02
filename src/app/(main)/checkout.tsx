@@ -351,22 +351,26 @@ export default function CheckoutScreen() {
 
             // Native iOS / Android flow.
             let browserResult: WebBrowser.WebBrowserAuthSessionResult;
+
             try {
                 browserResult =
                     await WebBrowser.openAuthSessionAsync(
                         checkout.checkoutUrl,
                         STRIPE_RETURN_URL,
                         {
-                            showInRecents: true,
                             createTask: false,
                         },
                     );
             } catch (browserError) {
                 console.warn(
-                    "[Checkout] openAuthSessionAsync encountered an error, falling back to openBrowserAsync:",
+                    "[Checkout] openAuthSessionAsync failed. Falling back to the system browser:",
                     browserError,
                 );
-                await WebBrowser.openBrowserAsync(checkout.checkoutUrl);
+
+                await WebBrowser.openBrowserAsync(
+                    checkout.checkoutUrl,
+                );
+
                 return;
             }
 
@@ -484,7 +488,7 @@ export default function CheckoutScreen() {
                     <TouchableOpacity
                         activeOpacity={0.8}
                         className="min-h-12 items-center justify-center rounded-xl bg-[#063C28] px-7"
-                        onPress={() => router.replace("/(main)")}
+                        onPress={() => router.replace("/(main)/home")}
                     >
                         <Text className="font-bold text-white">
                             Continue Shopping
@@ -799,10 +803,10 @@ export default function CheckoutScreen() {
                             (isAuthenticated && !isCheckoutValid)
                         }
                         className={`min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-xl px-4 ${isSessionLoading ||
-                                isSubmitting ||
-                                (isAuthenticated && !isCheckoutValid)
-                                ? "bg-gray-300"
-                                : "bg-[#063C28]"
+                            isSubmitting ||
+                            (isAuthenticated && !isCheckoutValid)
+                            ? "bg-gray-300"
+                            : "bg-[#063C28]"
                             }`}
                         onPress={handlePlaceOrder}
                         accessibilityRole="button"

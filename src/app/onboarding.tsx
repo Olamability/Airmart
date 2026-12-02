@@ -32,28 +32,28 @@ const slides: OnboardingSlide[] = [
         title: "Everyday Essentials, Made Easy",
         subtitle:
             "Shop fresh groceries, delicious meals and everyday essentials, all in one place.",
-        image: require("../../assets/images/onboarding/groceries.png"),
+        image: require("../../assets/images/onboarding/groceries.webp"),
     },
     {
         id: "2",
         title: "Find What You Love",
         subtitle:
             "Discover gadgets, useful products and great finds from the spaazr marketplace.",
-        image: require("../../assets/images/onboarding/gadgets.png"),
+        image: require("../../assets/images/onboarding/gadgets.webp"),
     },
     {
         id: "3",
         title: "Life's Essentials, Simplified",
         subtitle:
             "Handle supported bill payments and access useful everyday services with convenience.",
-        image: require("../../assets/images/onboarding/bills.png"),
+        image: require("../../assets/images/onboarding/bills.webp"),
     },
     {
         id: "4",
         title: "Convenience at Your Doorstep",
         subtitle:
             "Explore convenient delivery and logistics options alongside your everyday shopping.",
-        image: require("../../assets/images/onboarding/logistics.png"),
+        image: require("../../assets/images/onboarding/logistics.webp"),
     },
 ];
 
@@ -232,8 +232,8 @@ export default function OnboardingScreen() {
                 >
                     <Text
                         className={`text-base font-semibold ${isCompleting
-                                ? "text-[#B7C0B8]"
-                                : "text-[#737B73]"
+                            ? "text-[#B7C0B8]"
+                            : "text-[#737B73]"
                             }`}
                     >
                         Skip

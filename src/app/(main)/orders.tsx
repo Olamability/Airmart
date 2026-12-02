@@ -292,7 +292,7 @@ export default function OrdersScreen() {
         if (router.canGoBack()) {
             router.back();
         } else {
-            router.replace("/(main)" as any);
+            router.replace("/(main)/home" as any);
         }
     };
 

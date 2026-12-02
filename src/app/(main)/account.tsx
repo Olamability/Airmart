@@ -37,7 +37,7 @@ export default function AccountScreen() {
         try {
             await signOut();
 
-            router.replace("/(main)");
+            router.replace("/(main)/home");
         } catch (error) {
             console.error("Sign-out failed:", error);
         }
@@ -78,7 +78,7 @@ export default function AccountScreen() {
         if (router.canGoBack()) {
             router.back();
         } else {
-            router.replace("/(main)");
+            router.replace("/(main)/home");
         }
     };
 
@@ -351,7 +351,7 @@ export default function AccountScreen() {
                         <Button
                             variant="primary"
                             size="md"
-                            title="Sign In to Your Account"
+                            title="Sign In"
                             onPress={handleSignIn}
                         />
                     )}

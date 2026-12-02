@@ -1,38 +1,36 @@
+
 import { useAuth } from "@clerk/expo";
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import {
+  ActivityIndicator,
+  View,
+} from "react-native";
 
 import { hasCompletedOnboarding } from "@/utils/storage";
 
 /**
  * Root launch gate.
  *
- * Responsible for deciding where the user should go when the application
- * starts at the root route.
+ * Determines where the user should go when the application starts.
  *
  * Launch flow:
- *
  * 1. Wait for Clerk to restore the authentication session.
- * 2. If authenticated, go directly to the main application.
- * 3. If not authenticated, restore onboarding state.
+ * 2. Authenticated user -> main application.
+ * 3. Restore onboarding state for guests.
  * 4. Returning guest -> main application.
  * 5. First-time guest -> onboarding.
+ *
+ * The native splash is controlled by the root layout.
  */
 export default function LaunchGate() {
   const { isLoaded, isSignedIn } = useAuth();
 
-  const [onboardingCompleted, setOnboardingCompletedState] = useState<
-    boolean | null
-  >(null);
+  const [onboardingCompleted, setOnboardingCompletedState] =
+    useState<boolean | null>(null);
 
   /**
-   * Restore the onboarding state once Clerk has finished restoring
-   * the authentication session.
-   *
-   * We do not need to read onboarding state for an authenticated user
-   * because an authenticated user should always be allowed into the
-   * main application.
+   * Restore onboarding state after Clerk has initialized.
    */
   useEffect(() => {
     if (!isLoaded) {
@@ -54,7 +52,7 @@ export default function LaunchGate() {
       }
     };
 
-    restoreOnboardingState();
+    void restoreOnboardingState();
 
     return () => {
       isMounted = false;
@@ -62,21 +60,23 @@ export default function LaunchGate() {
   }, [isLoaded, isSignedIn]);
 
   /**
-   * Clerk is still restoring the session.
+   * Clerk is still restoring the authentication session.
+   *
+   * The native splash remains visible above this fallback.
    */
   if (!isLoaded) {
     return <LaunchLoadingScreen />;
   }
 
   /**
-   * Authenticated users do not need to wait for onboarding storage.
+   * Authenticated users can enter the main application immediately.
    */
   if (isSignedIn) {
-    return <Redirect href="/(main)" />;
+    return <Redirect href="/(main)/home" />;
   }
 
   /**
-   * We have not finished restoring the guest's onboarding state yet.
+   * Wait until the guest's onboarding state has been restored.
    */
   if (onboardingCompleted === null) {
     return <LaunchLoadingScreen />;
@@ -84,40 +84,29 @@ export default function LaunchGate() {
 
   /**
    * Returning guest.
-   *
-   * The user has already gone through onboarding before, so they should
-   * not be forced through onboarding again.
    */
   if (onboardingCompleted) {
-    return <Redirect href="/(main)" />;
+    return <Redirect href="/(main)/home" />;
   }
 
   /**
-   * First-time user.
+   * First-time guest.
    */
   return <Redirect href="/onboarding" />;
 }
 
 /**
- * Loading screen used while Clerk authentication and/or local onboarding
- * state are being restored.
+ * Fallback loading screen.
+ *
+ * Normally covered by the native splash during startup.
  */
 function LaunchLoadingScreen() {
   return (
-    <View style={styles.loadingContainer}>
+    <View className="flex-1 items-center justify-center bg-[#F28C28]">
       <ActivityIndicator
         size="large"
-        color="#063C28"
+        color="#FFFFFF"
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-  },
-});

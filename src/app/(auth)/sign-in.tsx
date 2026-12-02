@@ -1,5 +1,6 @@
 import { useSSO } from "@clerk/expo";
 import { useSignIn } from "@clerk/expo/legacy";
+import { Ionicons } from "@expo/vector-icons";
 import * as AuthSession from "expo-auth-session";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -15,7 +16,6 @@ import {
     TouchableOpacity,
     View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Logo from "@/components/ui/Logo";
@@ -109,7 +109,7 @@ export default function SignInScreen() {
             return;
         }
 
-        router.replace("/(main)");
+        router.replace("/(main)/home");
     };
 
     const finishSignIn = async (
@@ -436,7 +436,7 @@ export default function SignInScreen() {
         try {
             useAuthIntentStore.getState().clearIntent();
             await setOnboardingCompleted(true);
-            router.replace("/(main)");
+            router.replace("/(main)/home");
         } catch (error: unknown) {
             setErrorMessage(
                 getAuthErrorMessage(

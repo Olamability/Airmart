@@ -33,7 +33,7 @@ export default function MarketplaceHeader({
         } else if (router.canGoBack()) {
             router.back();
         } else {
-            router.replace('/(main)');
+            router.replace('/(main)/home');
         }
     };
 

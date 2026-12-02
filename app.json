@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "spaazr",
+    "name": "Spaazr",
     "slug": "spaazr",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -37,9 +37,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#063C28",
+          "backgroundColor": "#F28C28",
           "image": "./assets/images/splash.png",
-          "imageWidth": 180,
+          "imageWidth": 200,
           "resizeMode": "contain"
         }
       ],
@@ -58,15 +58,19 @@
         "expo-build-properties",
         {
           "android": {
-            "enableMinifyInReleaseBuilds": false,
-            "enableShrinkResourcesInReleaseBuilds": false,
-            "useLegacyPackaging": true,
-            "extraProguardRules": "-keep class androidx.browser.customtabs.** { *; }\n-keep class expo.modules.webbrowser.** { *; }\n-keep class com.clerk.** { *; }",
+            "buildArchs": [
+              "arm64-v8a"
+            ],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useLegacyPackaging": false,
+            "extraProguardRules": "-keep class androidx.browser.customtabs.** { *; }\n-keep class com.clerk.** { *; }",
             "gifEnabled": false,
-            "webpEnabled": false
+            "webpEnabled": true
           }
         }
-      ]
+      ],
+      "expo-image"
     ],
     "experiments": {
       "typedRoutes": true,

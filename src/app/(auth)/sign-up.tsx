@@ -20,6 +20,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Logo from "@/components/ui/Logo";
+import { useWarmUpBrowser } from "@/hooks/use-warm-up-browser";
 import { useAuthIntentStore } from "@/store/authIntentStore";
 import { setOnboardingCompleted } from "@/utils/storage";
 
@@ -60,6 +61,7 @@ function getAuthErrorMessage(
 }
 
 export default function SignUpScreen() {
+    useWarmUpBrowser();
     const insets = useSafeAreaInsets();
     const router = useRouter();
 
@@ -91,7 +93,7 @@ export default function SignUpScreen() {
             return;
         }
 
-        router.replace("/(main)");
+        router.replace("/(main)/home");
     };
 
     const finishSignUp = async (
@@ -298,7 +300,7 @@ export default function SignUpScreen() {
         try {
             useAuthIntentStore.getState().clearIntent();
             await setOnboardingCompleted(true);
-            router.replace("/(main)");
+            router.replace("/(main)/home");
         } catch (error: unknown) {
             setErrorMessage(
                 getAuthErrorMessage(

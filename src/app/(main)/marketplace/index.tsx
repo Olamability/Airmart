@@ -275,7 +275,7 @@ export default function MarketplaceHomeScreen() {
                 <MarketplaceHeader
                     title="Marketplace"
                     showBack
-                    onBackPress={() => router.replace('/(main)')}
+                    onBackPress={() => router.replace('/(main)/home')}
                     onSearchPress={() => setIsSearchVisible(true)}
                 />
 

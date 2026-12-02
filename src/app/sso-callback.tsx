@@ -1,101 +1,56 @@
 import { useAuth } from "@clerk/expo";
-import { Redirect } from "expo-router";
-import { useEffect, useState } from "react";
-import {
-    ActivityIndicator,
-    StyleSheet,
-    View,
-} from "react-native";
+import { useRouter } from "expo-router";
+import { useEffect, useRef } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { useAuthIntentStore } from "@/store/authIntentStore";
 
-type CallbackDestination =
-    | "loading"
-    | "checkout"
-    | "main";
-
+/**
+ * OAuth redirect landing screen (spaazr://sso-callback).
+ *
+ * The sign-in screen owns post-auth navigation and consumes the auth intent.
+ * This screen is only a fallback: if sign-in has not navigated away shortly
+ * after the session becomes active, it routes the user itself.
+ * When sign-in navigates first, this screen unmounts and the timers below
+ * are cancelled, so the intent is consumed exactly once.
+ */
 export default function SSOCallbackScreen() {
-    const {
-        isLoaded,
-        isSignedIn,
-    } = useAuth();
-
-    const [destination, setDestination] =
-        useState<CallbackDestination>(
-            "loading",
-        );
+    const { isLoaded, isSignedIn } = useAuth();
+    const router = useRouter();
+    const hasNavigated = useRef(false);
 
     useEffect(() => {
-        if (!isLoaded) {
-            return;
-        }
+        if (!isLoaded || hasNavigated.current) return;
 
-        /**
-         * Authentication has succeeded.
-         *
-         * Consume the pending intent only after Clerk
-         * confirms that the user is signed in.
-         */
+        // Session active: give sign-in a moment to navigate, then take over.
         if (isSignedIn) {
-            const intent =
-                useAuthIntentStore
-                    .getState()
-                    .consumeIntent();
+            const timeout = setTimeout(() => {
+                if (hasNavigated.current) return;
+                hasNavigated.current = true;
 
-            if (intent === "checkout") {
-                setDestination("checkout");
-                return;
-            }
+                const intent = useAuthIntentStore.getState().consumeIntent();
+                router.replace(intent === "checkout" ? "/(main)/checkout" : "/(main)/home");
+            }, 1500);
 
-            setDestination("main");
-            return;
+            return () => clearTimeout(timeout);
         }
 
-        /**
-         * Authentication did not produce a session.
-         *
-         * Do NOT consume the intent here.
-         *
-         * This allows the user to return to sign-in and
-         * try authentication again without losing the
-         * original checkout context.
-         */
-        setDestination("main");
-    }, [isLoaded, isSignedIn]);
+        // No session yet: wait for the sign-in flow to finish, then fall back.
+        // The intent is NOT consumed here, so a checkout context survives a retry.
+        const timeout = setTimeout(() => {
+            if (hasNavigated.current) return;
+            hasNavigated.current = true;
+            router.replace("/(auth)/sign-in");
+        }, 8000);
 
-    if (!isLoaded || destination === "loading") {
-        return (
-            <View style={styles.container}>
-                <ActivityIndicator
-                    size="large"
-                    color="#063C28"
-                />
-            </View>
-        );
-    }
+        return () => clearTimeout(timeout);
+    }, [isLoaded, isSignedIn, router]);
 
-    /**
-     * OAuth failed or no authenticated session exists.
-     */
-    if (!isSignedIn) {
-        return (
-            <Redirect href="/(auth)/sign-in" />
-        );
-    }
-
-    /**
-     * Authentication started from checkout.
-     */
-    if (destination === "checkout") {
-        return (
-            <Redirect href="/(main)/checkout" />
-        );
-    }
-
-    /**
-     * Normal authentication.
-     */
-    return <Redirect href="/(main)" />;
+    return (
+        <View style={styles.container}>
+            <ActivityIndicator size="large" color="#063C28" />
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({

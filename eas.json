@@ -18,11 +18,24 @@
         "buildType": "apk"
       },
       "env": {
-        "NPM_CONFIG_LEGACY_PEER_DEPS": "true"
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_bm9ybWFsLWdvbGRmaXNoLTk1OTIuY2xlcmsuYWNjb3VudHMuZGV2JA",
+        "EXPO_PUBLIC_SANITY_PROJECT_ID": "w64nxh50",
+        "EXPO_PUBLIC_SANITY_DATASET": "production",
+        "EXPO_PUBLIC_SANITY_API_VERSION": "2024-01-01",
+        "EXPO_PUBLIC_API_URL": "https://spaazr.vercel.app"
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "NPM_CONFIG_LEGACY_PEER_DEPS": "true",
+        "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_bm9ybWFsLWdvbGRmaXNoLTk1OTIuY2xlcmsuYWNjb3VudHMuZGV2JA",
+        "EXPO_PUBLIC_SANITY_PROJECT_ID": "w64nxh50",
+        "EXPO_PUBLIC_SANITY_DATASET": "production",
+        "EXPO_PUBLIC_SANITY_API_VERSION": "2024-01-01",
+        "EXPO_PUBLIC_API_URL": "https://spaazr.vercel.app"
+      }
     }
   },
   "submit": {

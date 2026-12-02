@@ -94,7 +94,7 @@ export default function HomeGreeting({
     } = useAppSession();
 
     const [locationLabel, setLocationLabel] =
-        useState("Set your location");
+        useState("Set your address");
 
     const [hasSavedAddress, setHasSavedAddress] =
         useState(false);
@@ -131,7 +131,7 @@ export default function HomeGreeting({
 
                 if (!isAuthenticated) {
                     setHasSavedAddress(false);
-                    setLocationLabel("Set your location");
+                    setLocationLabel("Set your address");
                     return;
                 }
 
@@ -141,7 +141,7 @@ export default function HomeGreeting({
                     if (!token) {
                         if (isActive) {
                             setHasSavedAddress(false);
-                            setLocationLabel("Set your location");
+                            setLocationLabel("Set your address");
                         }
                         return;
                     }
@@ -166,7 +166,7 @@ export default function HomeGreeting({
                     }
 
                     setHasSavedAddress(false);
-                    setLocationLabel("Set your location");
+                    setLocationLabel("Set your address");
 
                     // Do not invoke Expo web geocoding.
                     if (Platform.OS === "web") {
@@ -187,7 +187,7 @@ export default function HomeGreeting({
 
                     if (isActive) {
                         setHasSavedAddress(false);
-                        setLocationLabel("Set your location");
+                        setLocationLabel("Set your address");
                     }
                 }
             }
@@ -208,7 +208,7 @@ export default function HomeGreeting({
         // the existing address-management screen.
         if (
             hasSavedAddress ||
-            locationLabel !== "Set your location" ||
+            locationLabel !== "Set your address" ||
             Platform.OS === "web"
         ) {
             router.push("/(main)/addresses" as any);

@@ -185,7 +185,7 @@ export default function CartScreen() {
             return;
         }
 
-        router.replace("/(main)");
+        router.replace("/(main)/home");
     };
 
     // ----------------------------------------------------
